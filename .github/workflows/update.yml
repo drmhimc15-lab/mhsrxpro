@@ -1,0 +1,27 @@
+name: Auto Update MedEx DB
+
+on:
+  schedule:
+    - cron: '0 18 * * 0' # প্রতি সপ্তাহে একবার অটো রান হবে
+  workflow_dispatch:      # আপনি চাইলে গিটহাবে গিয়ে ম্যানুয়ালিও রান করতে পারবেন
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+      - name: Run scraper
+        run: python scraper.py
+      - name: Commit and push updated JSON
+        run: |
+          git config --global user.name "Auto Updater"
+          git config --global user.email "updater@users.noreply.github.com"
+          git add medicines.json
+          git commit -m "Update medicine database" || exit 0
+          git push
